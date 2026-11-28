@@ -10,6 +10,8 @@ def cli():
 	argObj = argparse.ArgumentParser(description='A simplistic port scanner for educational purposes.' \
 												'Visit [GITHUB PAGE URL HERE] for more information on usage') ## Add more when complete
 
+## Add options to argparse object for CLI
+
 	argObj.add_argument('-a', '--address', type=str, nargs='+', help='Specify network addresses (space separated)')
 	argObj.add_argument('-p', '--ports', type=int, nargs='+', help='Specify ports to scan (space separated)')
 
