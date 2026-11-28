@@ -1,6 +1,7 @@
 import netscan
 import portscan
 
+## Interact with portlist
 
 def main(dict):
     ipList = None

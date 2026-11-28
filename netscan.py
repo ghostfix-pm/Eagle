@@ -1,6 +1,8 @@
 from scapy.all import Ether, ARP, srp
 import socket
 
+## Only used for default conditions
+
 def getIpRange():
     hostIp = socket.gethostbyname(socket.gethostname())
     for i in range(len(hostIp)-1, 0, -1):
