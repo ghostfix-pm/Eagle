@@ -42,10 +42,11 @@ def cli():
 	for k in delete:
 		del dict[k]
 
-	main.main(dict)
+	print(main.main(dict))
 
 
 
 cli()
 
 
+## IF FILE SUPPLIED BUT DOES NOT EXIST GO AGAIN
