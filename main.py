@@ -14,9 +14,8 @@ def main(dict):
                 portList = tuple(v)
 
     if not ipList:
-        ipList = netscan.default() ## MAYBE PASS IN PORTLIST ?????????
-    ## portscan.portScan(ipList, portList)
+        ipList = netscan.default()
 
-
-    ## CREATE PORT SCAN FILE AND PASS IN IP LIST AND PORT LIST
+    return portscan.scan(ipList, portList)
+   
 
