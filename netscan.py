@@ -8,7 +8,7 @@ def getIpRange():
     for i in range(len(hostIp)-1, 0, -1):
         if hostIp[i] == '.':
             break
-    subnet = hostIp[:i] + '.0/24'
+    subnet = hostIp[:i] + '.0/24' ## Only can be used for home networks
     return subnet
 
 def default(): 
@@ -20,5 +20,9 @@ def default():
         targetList.append(r.psrc)
         print(f'Target {count}: {' '*10} {r.psrc}')
         count += 1
-    return tuple(targetList)
-
+    choices = input('Enter your targets (i.e. 0 1 2 ...) or "a" for all: ')
+    if choices == "a":
+        return tuple(targetList)
+    else:
+        choiceList = choices.split(' ')
+        return tuple([targetList[int(i)] for i in choiceList])
