@@ -1,9 +1,20 @@
 from scapy.all import Ether, ARP, srp
 import socket
 
+def getLocalIp():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))  # doesn't need to be reachable
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
 
 def getIpRange():
-    hostIp = socket.gethostbyname(socket.gethostname())
+    hostIp = getLocalIp()
+    print(f'[*] Local IP Address: {hostIp}')
     for i in range(len(hostIp)-1, 0, -1):
         if hostIp[i] == '.':
             break
