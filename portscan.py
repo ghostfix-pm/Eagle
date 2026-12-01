@@ -1,7 +1,6 @@
 import socket, queue
 from threading import Thread, Lock
 
-## GO BACK TO MAIN AND PASS IN PORTLIST AS A QUEUEUE
 
 def scan(ipList, portList):
     total = []
@@ -16,7 +15,7 @@ def scan(ipList, portList):
                 q.put(port)
 
         results = []
-        lock = Lock() ## Used for threading
+        lock = Lock() 
         threads = [Thread(target=worker, args=(ip, q, results, lock), daemon=True) for _ in range(100)]
 
         for thread in threads:
@@ -30,7 +29,6 @@ def scan(ipList, portList):
     return total
 
         
-
 def worker(ip, q, results, lock):
     while True:
         try:
