@@ -1,4 +1,4 @@
-import netscan, portscan, datetime
+import netscan, portscan, datetime, os
 from pathlib import Path
 
 fileContent = f'# EAGLE RESULTS {datetime.datetime.now()}' 
@@ -6,11 +6,12 @@ content = f' EAGLE RESULTS '.center(10, '~')
 
 
 def contentManager(ip, port, fileSave):
+	global fileContent, content
 	if ip:
 		if fileSave:
-			fileContent = f'\n\n---## {ip}:' + '\n---'
+			fileContent = f'\n\n---\n## {ip}:' + '\n---'
 		else:
-			content = '\n'+'-----'*3 + '\n{ip}\n' + '-----'*3
+			content = '\n'+'-----'*3 + ip.center(1, '\n') + '-----'*3
 	else:
 		if fileSave:
 			fileContent = f'\n> {port}'
@@ -26,8 +27,8 @@ def iterator(resultArray, fileSave):
 			contentManager(None, port, fileSave)
 	if not fileSave:
 		print(content)
-		path = str(Path.home() / f'Downloads/"{datetime.datetime.now()}"')
-		saveToFile = input('Would you like to save results to "{path}" ? y/n')
+		path = str(os.getcwd()) + '/' + '"eagleCAPTURE:' + str(datetime.datetime.now()) + '".md'
+		saveToFile = input(f'Would you like to save results to {path} ? y/n ')
 		while True:
 			if saveToFile.lower() == 'y':
 				iterator(resultArray, fileSave=True)
