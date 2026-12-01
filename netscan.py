@@ -4,7 +4,7 @@ import socket
 def getLocalIp():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        s.connect(("10.255.255.255", 1))  # doesn't need to be reachable
+        s.connect(("10.255.255.255", 1))  
         return s.getsockname()[0]
     except OSError:
         return "127.0.0.1"
@@ -14,7 +14,6 @@ def getLocalIp():
 
 def getIpRange():
     hostIp = getLocalIp()
-    print(f'[*] Local IP Address: {hostIp}')
     for i in range(len(hostIp)-1, 0, -1):
         if hostIp[i] == '.':
             break
@@ -27,13 +26,17 @@ def default():
     packet = Ether(dst='ff:ff:ff:ff:ff:ff') / ARP(pdst=getIpRange())
     result = srp(packet, timeout=3)[0] 
     count = 0
-    for s, r in result:
-        targetList.append(r.psrc)
-        print(f'Target {count}: {' '*10} {r.psrc}')
-        count += 1
-    choices = input('Enter your targets (i.e. 0 1 2 ...) or "a" for all: ')
-    if choices == "a":
-        return tuple(targetList)
+    if result:
+        for s, r in result:
+            targetList.append(r.psrc)
+            print(f'Target {count}: {' '*10} {r.psrc}')
+            count += 1
+        choices = input('\nEnter your targets (i.e. 0 1 2 ...) or "a" for all: ')
+        if choices == "a":
+            return tuple(targetList)
+        else:
+            choiceList = choices.split(' ')
+            return tuple([targetList[int(i)] for i in choiceList])
     else:
-        choiceList = choices.split(' ')
-        return tuple([targetList[int(i)] for i in choiceList])
+        targetList.append(input('\nNo targets found. Please specify targets manually: '))
+        return tuple(targetList)
