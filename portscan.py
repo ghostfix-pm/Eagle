@@ -15,7 +15,7 @@ def scan(ipList, portList):
                 q.put(port)
 
         results = []
-        lock = Lock() 
+        lock = Lock()
         threads = [Thread(target=worker, args=(ip, q, results, lock), daemon=True) for _ in range(100)]
 
         for thread in threads:
@@ -28,7 +28,7 @@ def scan(ipList, portList):
 
     return total
 
-        
+
 def worker(ip, q, results, lock):
     while True:
         try:
@@ -42,6 +42,7 @@ def worker(ip, q, results, lock):
 
 def pScan(ip, port):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    socket.setdefaulttimeout(1)
     try:
         return s.connect_ex((ip, port)) == 0
     finally:
