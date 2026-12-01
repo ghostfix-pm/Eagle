@@ -3,14 +3,10 @@ import os
 import main
 
 
-## ADD JAVADOC STYLE COMMENTS
-
 def cli():
 
 	argObj = argparse.ArgumentParser(description='A simplistic port scanner for educational purposes.' \
-												'Visit [GITHUB PAGE URL HERE] for more information on usage') ## Add more when complete
-
-## Add options to argparse object for CLI
+												'Visit [GITHUB PAGE URL HERE] for more information on usage')
 
 	argObj.add_argument('-a', '--address', type=str, nargs='+', help='Specify network addresses (space separated)')
 	argObj.add_argument('-p', '--ports', type=int, nargs='+', help='Specify ports to scan (space separated)')
@@ -38,15 +34,7 @@ def cli():
 		if v == None:
 			delete.append(k)
 
-	# Cannot delete items in the same loop
 	for k in delete:
 		del dict[k]
 
-	print(main.main(dict))
-
-
-
-cli()
-
-
-## IF FILE SUPPLIED BUT DOES NOT EXIST GO AGAIN
+	main.main(dict)
