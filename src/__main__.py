@@ -1,4 +1,5 @@
-import argparse, os, scanmanager
+import argparse, os
+import scanmanager
 
 
 def main():
