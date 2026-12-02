@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "src"
+version = "1.0.0"
+
+[project.scripts]
+eagle = "src.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+
