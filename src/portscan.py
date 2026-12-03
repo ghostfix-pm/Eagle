@@ -1,8 +1,7 @@
-import socket, queue
+import socket, queue, time
 from threading import Thread, Lock
 
-
-def scan(ipList, portList):
+def scan(ipList, portList, timeout):
     total = []
     q = queue.Queue()
     for ip in ipList:
@@ -21,13 +20,18 @@ def scan(ipList, portList):
         for thread in threads:
             thread.start()
 
-        for thread in threads:
-            thread.join()
+        ## Timeout value implemented as larger scans on hosts with no open ports can take a while
+        cTime = time.time()
+        if timeout:
+            while time.time() - cTime < timeout:
+                pass
+        else:
+            for thread in threads:
+                thread.join()
 
         total.append([ip, results])
 
     return total
-
 
 def worker(ip, q, results, lock):
     while True:
@@ -39,7 +43,6 @@ def worker(ip, q, results, lock):
             with lock:
                 results.append(port)
 
-
 def pScan(ip, port):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     socket.setdefaulttimeout(1)
@@ -47,3 +50,5 @@ def pScan(ip, port):
         return s.connect_ex((ip, port)) == 0
     finally:
         s.close()
+
+
