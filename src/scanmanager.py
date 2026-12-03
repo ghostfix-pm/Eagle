@@ -1,4 +1,6 @@
-import src.netscan, src.portscan, datetime, os
+from src.netscan import default
+from src.portscan import scan
+import datetime, os
 from pathlib import Path
 
 fileContent = f'# Eagle Scan: {datetime.datetime.now()}' 
@@ -54,10 +56,10 @@ def main(dict):
             elif 'ports' in k:
                 portList = tuple(v)
     if not ipList:
-        ipList = netscan.default()
+        ipList = default()
     try:
         timeout = dict['timeout']
     except KeyError:
         timeout = None
 
-    iterator(portscan.scan(ipList, portList, timeout), fileSave=False)
+    iterator(scan(ipList, portList, timeout), fileSave=False)
