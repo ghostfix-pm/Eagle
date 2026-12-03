@@ -1,5 +1,5 @@
 import argparse, os, re
-import scanmanager
+from src.scanmanager import main as sm
 
 
 def main():
@@ -59,4 +59,4 @@ def main():
 	for k in delete:
 		del dict[k]
 
-	scanmanager.main(dict)
+	sm(dict)
