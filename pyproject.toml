@@ -5,6 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "eagle"
 version = "1.0.0"
+dependencies = [
+    "scapy>=2.5",
+]
+
 
 [project.scripts]
 eagle = "src.__main__:main"
