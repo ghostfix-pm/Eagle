@@ -1,14 +1,16 @@
-import argparse, os
+import argparse, os, re
 import scanmanager
 
 
 def main():
 
-	argObj = argparse.ArgumentParser(description='A simplistic port scanner for educational purposes.' \
+	argObj = argparse.ArgumentParser(description='A simple port scanner for educational purposes.' \
 												'Visit [GITHUB PAGE URL HERE] for more information on usage')
 
 	argObj.add_argument('-a', '--address', type=str, nargs='+', help='Specify network addresses (space separated)')
 	argObj.add_argument('-p', '--ports', type=int, nargs='+', help='Specify ports to scan (space separated)')
+
+	argObj.add_argument('-t', '--timeout', type=float, help='Set socket timeout in seconds (no default)')
 
 	argObj.add_argument('-aF', '--address-file', type=str, help='Read network addresses from file -- See docs for usage')
 	argObj.add_argument('-pF', '--ports-file', type=str, help='Read ports to scan from file -- See docs for usage')
@@ -30,25 +32,31 @@ def main():
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣽⡃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 """)
 
-	for i in range(2, 4):
+	for i in range(3, 5):
 		file = f'./{tuple(dict.values())[i]}'
+		regIp = (r'(?:\d{1,3}\.){3}\d{1,3}|\d{1,5}')
+		dict[tuple(dict.keys())[i]] = []
+
 		if os.path.isfile(file):
-			fileObj = open(file)
-			dict[tuple(dict.keys())[i]] = [s.replace('\n', '') for s in fileObj.readlines()]
-	try:
-		fileObj.close()
-	except:
-		pass
+			for line in open(file):
+				for match in re.findall(regIp, line):
+					try:
+						dict[tuple(dict.keys())[i]].append(int(match))
+					except ValueError:
+						dict[tuple(dict.keys())[i]].append(match)
+
+		## Changes dict values at i to None <-- otherwise would be saved as empty arrays
+		if dict[tuple(dict.keys())[i]] == []:
+			dict[tuple(dict.keys())[i]] = None
 
 	delete = []
 
+	## Cannot delete items from dict while iterating through it
 	for k, v in dict.items():
-		if v == None:
+		if v is None:
 			delete.append(k)
 
 	for k in delete:
 		del dict[k]
 
 	scanmanager.main(dict)
-
-main()
