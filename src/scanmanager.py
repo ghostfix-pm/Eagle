@@ -1,48 +1,48 @@
 import netscan, portscan, datetime, os
 from pathlib import Path
 
-fileContent = f'# EAGLE RESULTS {datetime.datetime.now()}' 
-content = f' EAGLE RESULTS '.center(10, '~')
+fileContent = f'# Eagle Scan: {datetime.datetime.now()}' 
+content = ''
 
-
+## Requires its own function due to diverse condition ranges.
 def contentManager(ip, port, fileSave):
 	global fileContent, content
 	if ip:
 		if fileSave:
-			fileContent = f'\n\n---\n## {ip}:' + '\n---'
+			fileContent += f'\n\n---\n## {ip}:' + '\n---'
 		else:
-			content = '\n'+'-----'*3 + ip.center(1, '\n') + '-----'*3
+			content += '\n'+'-----'*3 + ip.center(1, '\n') + '-----'*3
 	else:
 		if fileSave:
-			fileContent = f'\n> {port}'
+			fileContent += f'\n> {port}'
 		else:
-			content = f'\n--> {port}'
-
+			content += f'\n--> {port}'
 
 def iterator(resultArray, fileSave):
+	global content
 	for result in resultArray:
 		ip = result[0]
 		contentManager(ip, None, fileSave)
-		for port in result[1]:
-			contentManager(None, port, fileSave)
+		if len(result[1]) != 0: 
+			for port in result[1]:
+				contentManager(None, port, fileSave)
+		else:
+			content += '\nNone'
 	if not fileSave:
 		print(content)
-		path = str(os.getcwd()) + '/' + '"eagleCAPTURE:' + str(datetime.datetime.now()) + '".md'
-		saveToFile = input(f'Would you like to save results to {path} ? y/n ')
+		path = str(os.getcwd()) + '/' + str(datetime.datetime.now()) + '.md'
 		while True:
+			saveToFile = input(f'\nWould you like to save results to {path} ? y/n ')
 			if saveToFile.lower() == 'y':
 				iterator(resultArray, fileSave=True)
-				fileObj = open(path, 'w')
-				fileObj.write(fileContent)
-				fileObj.close()
-				print(f'\nFile "{path}" created succesfully.') ## Try / Except ????
+				open(path, 'w').write(fileContent)
+				print(f'\nFile "{path}" created succesfully.')
 				break
 			elif saveToFile.lower() == 'n':
 				break
 			else:
 				print('\n Please enter a valid argument: y/n ? ')
 				continue
-
 
 def main(dict):
     ipList = None
@@ -55,4 +55,9 @@ def main(dict):
                 portList = tuple(v)
     if not ipList:
         ipList = netscan.default()
-    iterator(portscan.scan(ipList, portList), fileSave=False)
+    try:
+        timeout = dict['timeout']
+    except KeyError:
+        timeout = None
+
+    iterator(portscan.scan(ipList, portList, timeout), fileSave=False)
