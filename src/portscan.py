@@ -50,5 +50,3 @@ def pScan(ip, port):
         return s.connect_ex((ip, port)) == 0
     finally:
         s.close()
-
-
