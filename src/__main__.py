@@ -1,9 +1,10 @@
-import argparse, os, re
+import argparse, os, re, sys
 from src.scanmanager import main as sm
 
 
 def main():
-
+	if os.geteuid() != 0:
+		sys.exit('eagle must be run as root (try: sudo eagle ...)')
 	argObj = argparse.ArgumentParser(description='A simple port scanner for educational purposes.' \
 												'Visit [GITHUB PAGE URL HERE] for more information on usage')
 
@@ -14,7 +15,7 @@ def main():
 
 	argObj.add_argument('-aF', '--address-file', type=str, help='Read network addresses from file -- See docs for usage')
 	argObj.add_argument('-pF', '--ports-file', type=str, help='Read ports to scan from file -- See docs for usage')
-
+	
 
 	args = argObj.parse_args()
 	dict = vars(args)
