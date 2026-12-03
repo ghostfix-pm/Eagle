@@ -16,9 +16,9 @@ def contentManager(ip, port, fileSave):
 			content += '\n'+'-----'*3 + ip.center(1, '\n') + '-----'*3
 	else:
 		if fileSave:
-			fileContent += f'\n> {port}'
+			fileContent += f'\n> ACTIVE: {port}'
 		else:
-			content += f'\n--> {port}'
+			content += f'\n--> ACTIVE: {port}'
 
 def iterator(resultArray, fileSave):
 	global content
