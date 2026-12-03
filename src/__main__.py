@@ -50,3 +50,4 @@ def main():
 
 	scanmanager.main(dict)
 
+main()
