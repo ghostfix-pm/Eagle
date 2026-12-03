@@ -1,4 +1,4 @@
-import netscan, portscan, datetime, os
+import src.netscan, src.portscan, datetime, os
 from pathlib import Path
 
 fileContent = f'# Eagle Scan: {datetime.datetime.now()}' 
