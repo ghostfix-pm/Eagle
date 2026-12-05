@@ -52,6 +52,7 @@ Ports can also be scanned on remote servers, provided the address is supplied wi
 - IPv6
 - Service or version detection and OS fingerprinting
 - Vulnerability assessment
+- Host discovery using a VPN
 
 **Known limitations:**
 
