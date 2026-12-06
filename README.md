@@ -4,7 +4,7 @@ Posted by Tieme, modified by community. See post 'Timeline' for change history
 Retrieved 2026-12-06, License - CC BY-SA 4.0
 -->
 
-<img src="emblem.png" alt="LOGO" width="200" height="140"/>
+<img src="emblem.png" alt="LOGO" width="400" height="280"/>
 
 
 # Eagle
