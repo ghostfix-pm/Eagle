@@ -1,4 +1,4 @@
-[EAGLE LOGO](./emblem.png)
+![EAGLE LOGO](./emblem.png)
 
 # Eagle
 
