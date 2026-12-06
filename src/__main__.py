@@ -1,57 +1,134 @@
-import argparse, os, re, sys
-from src.scanmanager import main as sm
+"""Command line entry point for Eagle."""
 
+from __future__ import annotations
 
-def main():
-	if os.geteuid() != 0:
-		sys.exit('eagle must be run as root (try: sudo eagle ...)')
-	argObj = argparse.ArgumentParser(description='A simple port scanner for educational purposes.' \
-												'Visit [GITHUB PAGE URL HERE] for more information on usage')
+import argparse
+import os
+import sys
+from collections.abc import Sequence
 
-	argObj.add_argument('-a', '--address', type=str, nargs='+', help='Specify network addresses (space separated)')
-	argObj.add_argument('-p', '--ports', type=int, nargs='+', help='Specify ports to scan (space separated)')
+from src.scanmanager import main as run_scan
+from src.targets import (
+    TargetError,
+    parse_addresses,
+    parse_ports,
+    read_addresses_file,
+    read_ports_file,
+)
 
-	argObj.add_argument('-t', '--timeout', type=float, help='Set socket timeout in seconds (no default)')
-
-	argObj.add_argument('-aF', '--address-file', type=str, help='Read network addresses from file -- See docs for usage')
-	argObj.add_argument('-pF', '--ports-file', type=str, help='Read ports to scan from file -- See docs for usage')
-	
-
-	args = argObj.parse_args()
-	dict = vars(args)
-	print("""
+BANNER = """
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃                            ┃
 ┃         E A G L E          ┃
 ┃                            ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-""")
+"""
 
-	for i in range(3, 5):
-		file = f'./{tuple(dict.values())[i]}'
-		regIp = (r'(?:\d{1,3}\.){3}\d{1,3}|\d{1,5}')
-		dict[tuple(dict.keys())[i]] = []
 
-		if os.path.isfile(file):
-			for line in open(file):
-				for match in re.findall(regIp, line):
-					try:
-						dict[tuple(dict.keys())[i]].append(int(match))
-					except ValueError:
-						dict[tuple(dict.keys())[i]].append(match)
+def positive_float(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from None
+    if value <= 0:
+        raise argparse.ArgumentTypeError("timeout must be greater than zero")
+    return value
 
-		## Changes dict values at i to None <-- otherwise would be saved as empty arrays
-		if dict[tuple(dict.keys())[i]] == []:
-			dict[tuple(dict.keys())[i]] = None
 
-	delete = []
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="eagle",
+        description="A simple TCP port scanner with local network discovery.",
+        epilog=(
+            "Ports accept single numbers, ranges and comma separated lists "
+            "(for example: -p 22 80 1-1024 or -p 22,80,443)."
+        ),
+    )
+    parser.add_argument(
+        "-a",
+        "--address",
+        action="extend",
+        nargs="+",
+        metavar="IP",
+        help="IPv4 addresses to scan (space separated, repeatable)",
+    )
+    parser.add_argument(
+        "-p",
+        "--ports",
+        action="extend",
+        nargs="+",
+        metavar="PORT",
+        help="ports to scan: N, N-M or comma separated (default: 1-65535)",
+    )
+    parser.add_argument(
+        "-t",
+        "--timeout",
+        type=positive_float,
+        metavar="SECONDS",
+        help="maximum time to spend on each host (must be greater than zero)",
+    )
+    parser.add_argument(
+        "-aF",
+        "--address-file",
+        metavar="FILE",
+        help="read IPv4 addresses from FILE (one per line or separated by spaces)",
+    )
+    parser.add_argument(
+        "-pF",
+        "--ports-file",
+        metavar="FILE",
+        help="read ports from FILE (same syntax as --ports)",
+    )
+    return parser
 
-	## Cannot delete items from dict while iterating through it
-	for k, v in dict.items():
-		if v is None:
-			delete.append(k)
 
-	for k in delete:
-		del dict[k]
+def _targets(
+    args: argparse.Namespace, parser: argparse.ArgumentParser
+) -> tuple[list[str] | None, list[int] | None]:
+    """Resolve addresses and ports, reporting usage errors through argparse."""
+    try:
+        if args.address_file:
+            addresses = read_addresses_file(args.address_file)
+        elif args.address:
+            addresses = parse_addresses(args.address)
+        else:
+            addresses = None
 
-	sm(dict)
+        if args.ports_file:
+            ports = read_ports_file(args.ports_file)
+        elif args.ports:
+            ports = parse_ports(args.ports)
+        else:
+            ports = None
+    except TargetError as exc:
+        parser.error(str(exc))
+
+    return addresses, ports
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    print(BANNER)
+    addresses, ports = _targets(args, parser)
+
+    if addresses is None:
+        if hasattr(os, "geteuid") and os.geteuid() != 0:
+            parser.error(
+                "host discovery requires root; pass -a/--address to scan explicit hosts"
+            )
+        from src.netscan import default
+
+        try:
+            addresses = list(default())
+        except (RuntimeError, OSError) as exc:
+            parser.error(str(exc))
+
+    run_scan(addresses, ports, args.timeout)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)
