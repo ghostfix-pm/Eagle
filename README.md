@@ -63,7 +63,7 @@ Ports can also be scanned on remote servers, provided the address is supplied wi
 - Host discovery assumes a `/24` subnet derived from the host's own address (for example `192.168.1.0/24`)
 - Discovery uses ARP, so it only finds hosts on the same layer 2 network
 - Eagle uses full TCP connections (`connect`), not SYN scanning; it is reliable but easily logged by the target
-- The default scan covers ports 1–1024 only. There is no range syntax, so to scan other ports list them with `-p` or `-pF`
+- The default scan covers ports 1–65535. There is no range syntax, so to scan other ports list them with `-p` or `-pF`
 - `-t` limits the time spent on each host. If the limit is reached, results for that host may be incomplete
 - Each connection attempt uses a fixed timeout of roughly one second
 - Address and port files are read relative to the current working directory
