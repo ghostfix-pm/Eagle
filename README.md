@@ -23,12 +23,7 @@ Simplistic TCP scanner for home networks.
 - [Examples](#examples)
 - [Output Format](#output-format)
 - [How It Works](#how-it-works)
-- [Project Structure](#project-structure)
-- [Testing](#testing)
-- [Roadmap](#roadmap)
 - [Legal and Ethical Use](#legal-and-ethical-use)
-- [License](#license)
-- [Author](#author)
 
 ## Overview
 
@@ -78,7 +73,7 @@ Ports can also be scanned on remote servers, provided the address is supplied wi
 
 - Python 3.12 or later
 - [Scapy](https://scapy.net/) (used for ARP host discovery)
-- Linux or macOS. Root privileges are required (raw sockets are used for discovery). Windows is not supported
+- Linux or macOS. Root privileges are required (raw sockets are used for discovery). **Windows is not supported**
 
 ## Installation
 
@@ -228,26 +223,6 @@ flowchart TD
     N -- No --> P[End]
     O --> P
 ```
-
-## Project Structure
-
-```
-eagle/
-├── README.md 
-└── src/
-    ├── netscan.py       # ARP host discovery and target selection
-    ├── portscan.py      # Multithreaded TCP port scanning
-    |── scanmanager.py   # Coordinates scans and formats output
-    |-- __main__.py      # Main entry point
-```
-
-## Roadmap
-
-- Automated tests for file parsing and output formatting
-- Configurable subnet and port range syntax (for example `1-65535`)
-- Input validation for addresses and ports
-- Per-connection timeout option
-- Packaging so that Eagle can be installed and run as an `eagle` command
 
 ## Legal and Ethical Use
 
