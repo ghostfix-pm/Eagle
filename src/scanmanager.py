@@ -74,11 +74,15 @@ def main(
 
     path = report_path(now=now_fn())
     while True:
-        answer = (
-            input_fn(f"\nWould you like to save results to {path} ? y/n ")
-            .strip()
-            .lower()
-        )
+        try:
+            answer = (
+                input_fn(f"\nWould you like to save results to {path} ? y/n ")
+                .strip()
+                .lower()
+            )
+        except EOFError:
+            print("\nNo input received; results were not saved.")
+            break
         if answer in ("y", "yes"):
             save_report(results, path, now=now_fn())
             print(f'\nFile "{path}" created successfully.')

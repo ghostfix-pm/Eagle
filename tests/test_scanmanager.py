@@ -71,6 +71,26 @@ def test_main_prints_and_can_decline_saving(tmp_path, monkeypatch, capsys):
     assert not list(Path(tmp_path).glob("*.md"))
 
 
+def test_main_declines_saving_when_stdin_is_exhausted(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    def eof(_prompt):
+        raise EOFError
+
+    results = scanmanager.main(
+        ["192.168.1.1"],
+        [80],
+        None,
+        scanner=lambda ips, ports, timeout: RESULTS,
+        input_fn=eof,
+        now_fn=lambda: STAMP,
+    )
+
+    assert results == RESULTS
+    assert "results were not saved" in capsys.readouterr().out
+    assert not list(Path(tmp_path).glob("*.md"))
+
+
 def test_main_saves_when_asked(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     calls = {}
