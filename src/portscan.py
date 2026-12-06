@@ -7,7 +7,7 @@ def scan(ipList, portList, timeout):
     for ip in ipList:
 
         if not portList:
-            for port in range(1, 1025):
+            for port in range(1, 65535):
                 q.put(port)
         else:
             for port in portList:
