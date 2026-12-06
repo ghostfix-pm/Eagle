@@ -1,65 +1,90 @@
-from src.netscan import default
-from src.portscan import scan
-import datetime, os
+"""Console and Markdown reporting for completed scans."""
+
+from __future__ import annotations
+
+import datetime
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
-fileContent = f'# Eagle Scan: {datetime.datetime.now()}' 
-content = ''
+Results = Sequence[tuple[str, Sequence[int]]]
 
-## Requires its own function due to diverse condition ranges.
-def contentManager(ip, port, fileSave):
-	global fileContent, content
-	if ip:
-		if fileSave:
-			fileContent += f'\n\n---\n## {ip}:' + '\n---'
-		else:
-			content += '\n'+'-----'*3 + ip.center(1, '\n') + '-----'*3
-	else:
-		if fileSave:
-			fileContent += f'\n> ACTIVE: {port}'
-		else:
-			content += f'\n--> ACTIVE: {port}'
 
-def iterator(resultArray, fileSave):
-	global content
-	for result in resultArray:
-		ip = result[0]
-		contentManager(ip, None, fileSave)
-		if len(result[1]) != 0: 
-			for port in result[1]:
-				contentManager(None, port, fileSave)
-		else:
-			content += '\nNone'
-	if not fileSave:
-		print(content)
-		path = str(os.getcwd()) + '/' + str(datetime.datetime.now()) + '.md'
-		while True:
-			saveToFile = input(f'\nWould you like to save results to {path} ? y/n ')
-			if saveToFile.lower() == 'y':
-				iterator(resultArray, fileSave=True)
-				open(path, 'w').write(fileContent)
-				print(f'\nFile "{path}" created succesfully.')
-				break
-			elif saveToFile.lower() == 'n':
-				break
-			else:
-				print('\n Please enter a valid argument: y/n ? ')
-				continue
+def render_console(results: Results) -> str:
+    """Render results in the on-screen format documented in the README."""
+    blocks: list[str] = []
+    for ip, ports in results:
+        lines = [f"{'-' * 15}{ip}{'-' * 15}"]
+        if ports:
+            lines.extend(f"--> ACTIVE: {port}" for port in ports)
+        else:
+            lines.append("None")
+        blocks.append("\n".join(lines))
+    return "\n".join(blocks)
 
-def main(dict):
-    ipList = None
-    portList = None
-    if dict:
-        for k, v in dict.items():
-            if 'address' in k:
-                ipList = tuple(v)
-            elif 'ports' in k:
-                portList = tuple(v)
-    if not ipList:
-        ipList = default()
-    try:
-        timeout = dict['timeout']
-    except KeyError:
-        timeout = None
 
-    iterator(scan(ipList, portList, timeout), fileSave=False)
+def render_markdown(
+    results: Results, timestamp: datetime.datetime | None = None
+) -> str:
+    """Render results as the Markdown report written to disk."""
+    stamp = timestamp or datetime.datetime.now()
+    blocks = [f"# Eagle Scan: {stamp}"]
+    for ip, ports in results:
+        block = f"---\n## {ip}:\n---"
+        if ports:
+            block += "\n" + "\n".join(f"> ACTIVE: {port}" for port in ports)
+        blocks.append(block)
+    return "\n\n".join(blocks) + "\n"
+
+
+def report_path(
+    directory: str | Path | None = None,
+    now: datetime.datetime | None = None,
+) -> Path:
+    """Return the default report path inside ``directory`` (the cwd by default)."""
+    stamp = now or datetime.datetime.now()
+    return Path(directory or Path.cwd()) / f"{stamp}.md"
+
+
+def save_report(
+    results: Results,
+    path: str | Path,
+    now: datetime.datetime | None = None,
+) -> Path:
+    """Write the Markdown report and return the path that was written."""
+    destination = Path(path)
+    destination.write_text(render_markdown(results, now), encoding="utf-8")
+    return destination
+
+
+def main(
+    ip_list: Iterable[str],
+    port_list: Iterable[int] | None = None,
+    timeout: float | None = None,
+    *,
+    scanner: Callable[..., Iterable] | None = None,
+    input_fn: Callable[[str], str] = input,
+    now_fn: Callable[[], datetime.datetime] = datetime.datetime.now,
+) -> list[tuple[str, list[int]]]:
+    """Run a scan, print the results and offer to save the Markdown report."""
+    if scanner is None:
+        from src.portscan import scan as scanner
+
+    results = list(scanner(ip_list, port_list, timeout))
+    print(render_console(results))
+
+    path = report_path(now=now_fn())
+    while True:
+        answer = (
+            input_fn(f"\nWould you like to save results to {path} ? y/n ")
+            .strip()
+            .lower()
+        )
+        if answer in ("y", "yes"):
+            save_report(results, path, now=now_fn())
+            print(f'\nFile "{path}" created successfully.')
+            break
+        if answer in ("n", "no"):
+            break
+        print("\n Please enter a valid argument: y/n ? ")
+
+    return results
