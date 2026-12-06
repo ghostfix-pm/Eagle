@@ -1,3 +1,5 @@
+[EAGLE LOGO](./emblem.png)
+
 # Eagle
 
 Simplistic TCP scanner for home networks.
